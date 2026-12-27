@@ -1,0 +1,114 @@
+{
+  "الفواكه": {
+    "english": "Fruits",
+    "position": 1,
+    "kg": true,
+    "products": {
+      "69": "sha256:c69dc12cd4e855da2547c491a277a3e0d0f0e2a43701eff34478169e46fc92dd",
+      "70": "sha256:7184850987577638ec22c0883671658104f660c30c44c9c944b861e4810df9ce",
+      "73": "sha256:6aab4e70826c471393b71048d360ef6f4f41f24c62a6ea15b7a443071bb59edb",
+      "74": "sha256:62e0c7bebbaee518600f4a3f6cd61b88938ab858b74e12ae4ab3d451220cfe02",
+      "77": "sha256:856f41dfa0ea70a35bced94266b5d55b6607f8042f015b934bc5e72ae8f547ea",
+      "80": "sha256:9ac6036f1833ec5f6d3d7219661cc9fef787eb6a0ca37016f70634b51631a2cc",
+      "85": "sha256:aada9628a976075e24fb7453fbfe4611b15ed649924dbb80ad6c1e24676f4b1e",
+      "88": "sha256:500f40080cda4b40df69fcbc9f1da9b9096fca029d41db4dea748508f964a179",
+      "92": "sha256:af81bab458678c11d1199f8708eecc16bb1dabe184e95bed074f95af533b7c73",
+      "95": "sha256:4abada8129d7c688ac30cb8db13c14649f02ec1bba6a428e2d9969856e9d45ea",
+      "98": "sha256:63aae1d495c651d3d0e8f9b7b08d13e73527029f5eb012c2686ac9235c18c23a",
+      "100": "sha256:a30c37eabf58b60af584fc898d487bbfdb706c3f339331b61e93bb08c1dd2609",
+      "107": "sha256:c83b127b8c353e7354c3b54c8fd0cf72851910373c5b0b85363d541e901bb18a",
+      "109": "sha256:786b92538daf1fb83d510a27a6f27d03ad44355bc47ffb0669ec44c3c3cb8e5d",
+      "110": "sha256:0db2f8143536b9a88346960c75a6e2decef649048c15137f58a8046e076d0fb9",
+      "115": "sha256:99119ea01d342d777cd6eae280964db27649983410827ddc4a8d06996a57af1f",
+      "119": "sha256:97a91b07543f318cf327fc71d4987c96e16ba04757b9d308bfe32523d988ffbe",
+      "120": "sha256:5e8be9ec2a1b0a5f88d304ee10ca67b70274f1a273805c1fd2f17a4dcc32d2ad",
+      "123": "sha256:0f2ac64fb7522c12c5b8cf92c3e90ce88d2002a2247b7fa0dd3b08d7421115c0"
+    }
+  },
+  "الخضروات": {
+    "english": "Vegetables",
+    "position": 2,
+    "kg": true,
+    "products": {
+      "71": "sha256:9cf467cb5757329b61b218f2afa9c700c1edad45013a199f61f19ce3b67bd073",
+      "72": "sha256:001d7fdb42469ffaf90bf541a909de987d8ff1ee36bd323b32d187cd77a9b100",
+      "75": "sha256:12f79dce7b9b566c43156d06899b93c42474f01eb5eaa92df4bcfc49a2b8b803",
+      "76": "sha256:f692d757cfa1eedcdf63c6bda3e841f6834d5d179516d3d89da0274490c4c089",
+      "83": "sha256:ecf7b6cf0fad78283719b742c22be83a0b1ac8ef7359467602e642b60483ed79",
+      "84": "sha256:2a7d07390ac66c80d0090d1a8391ad601fba941d6b1989d9cc85a384f6613205",
+      "87": "sha256:84f9a1d750ce9d5f4beda57a7212ee15b8970f005719c19f15cbf8d9b710781b",
+      "89": "sha256:ea7e1328626560a301b019bb7ce2714090cd6045fda094b9a6682b7e156c547a",
+      "91": "sha256:4180b9322d770b4780efcb90c5e11fcbf82cb78df276a09c4dde5ed37218764e",
+      "93": "sha256:07e541b6af4020a908496c057dec757864fb93c9de59551aa0166758af557ebd",
+      "94": "sha256:5c635fe281c9e15e56402196bfeabf2c2e9f740e373c4011b4862a0cfe0b2948",
+      "96": "sha256:21e069f27fa5fc83f1ec3fe7220bed06332cf02b92a39e20a84eada8d37f94cd",
+      "97": "sha256:c4da5ca676f9764a910c7bffec3747632c3e2576eaa03df04be88a51133ea10c",
+      "99": "sha256:349ffc453b8223a6d7f049f7aad05bbb8bb4e9d2a58655dc5020bcc84a741bb6",
+      "101": "sha256:ce19f7428c34381194d9b3ff9df2f02c7fcebce0655f618eb630d9c268067b02",
+      "102": "sha256:1c15bcf728c9d7da1ace5344f4e7a14d75bd82de8d012f458afc330449d66309",
+      "103": "sha256:d28faad9891008e42d85c633993ab07eb409e7a53430a8a0716934cecaf33cd1",
+      "104": "sha256:6c9da7ce49eb55a042900f279970c1f953794bd61545c6a65c09269902c63eaa",
+      "105": "sha256:212d499c1fd7f14232dff5d16e483b3e69809d313d291bc25d189fc652b69344",
+      "108": "sha256:4fb2ef4db7c652025f1cd96f04056a895f19bafcaae2733e54c4f959a3c8bae8",
+      "112": "sha256:d19274ab0d99a1b7853b663be471285ae372d506f5f15bec8040b732c3e00e06",
+      "113": "sha256:b811486eed57b68c7c98c2c95757fe9694ac83cd650da952b77432007f0a5b2c",
+      "116": "sha256:0b0699abb6ba80ddae12908f700d0378d6ca15ff8ce0876873a522da40866fe3",
+      "117": "sha256:916ccf36d9500a3a944f25fe11f430fe05bef01e5eb2864934fc03da7f82273d",
+      "118": "sha256:ca74ee1807a56997f269128b45c761afe92356c7faa7427f5e0db83c7f1d7f1d",
+      "121": "sha256:49dcc21dc376f2daa9d56fc51f30a22c281c46f5cbc62db77769d271abd3f0f5"
+    }
+  },
+  "الألبان والبيض": {
+    "english": "Dairy and eggs",
+    "position": 8,
+    "kg": false,
+    "products": {
+      "78": "sha256:0c0c172c5cf4af507a7f3364572da1ff43d1fdb932dbf7b78fd361d7e748462a",
+      "79": "sha256:76d456de6d36c110323501a0356346c8e35ed65a530932dd13408230310a4c57",
+      "86": "sha256:dc0833522ac3ac07b0ed02695f360e84e265fa519e7061f104185d6e034e2c17",
+      "111": "sha256:d918764122e81db4dcefac23cb45908bc326342e7eb94770c98e52b9d57dc9ea"
+    }
+  },
+  "التمور": {
+    "english": "Dates",
+    "position": 7,
+    "kg": true,
+    "products": {
+      "81": "sha256:cf8d4a0ae220de8d16f3eb48e03160110d1758eaf4c3d4219ac51806ceac3062",
+      "82": "sha256:3a1e1f5c2ff60fd54d2518d876f67fdecf02e241e65b8748614b7ee66b7365e7"
+    }
+  },
+  "الدواجن": {
+    "english": "Poultry",
+    "position": 9,
+    "kg": false,
+    "products": {
+      "90": "sha256:8d618c242b3d77ce4ba1c2ea87979710a2f4d42fbc93f5e54ce9b7301e2c0157"
+    }
+  },
+  "المكسرات": {
+    "english": "Nuts",
+    "position": 6,
+    "kg": true,
+    "products": {
+      "106": "sha256:582c65110d80faac136dd3eba5b81cc0e2a02ef1e2f19861796a23c9588ee97d"
+    }
+  },
+  "المياه": {
+    "english": "Water",
+    "position": 10,
+    "kg": false,
+    "products": {
+      "114": "sha256:efb91875554854dda1fe624f140c1f09192964444d9d5a770fd324edbdf3ee98"
+    }
+  },
+  "العصائر": {
+    "english": "Juices",
+    "position": 3,
+    "kg": false,
+    "products": {
+      "124": "sha256:a88457f4b711dafbb37cbf46db28c85082ff9017aef2148b395dc6a23c4ab4a1",
+      "125": "sha256:86d66cb2d9e378c701e332a2db5cf3a6a97d89491bdb36a13cfd5a145d2d77ff"
+    }
+  }
+}

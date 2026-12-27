@@ -7,6 +7,7 @@ use App\Models\OtpChallenge;
 use App\Models\User;
 use App\Services\AuthenticaOtpSender;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,8 @@ class AuthController extends Controller
     public function verify(Request $r)
     {
         $d = $r->validate(['phone' => ['required', 'regex:/^\+9665[0-9]{8}$/'], 'code' => ['required', 'digits:6'], 'name' => ['nullable', 'string', 'max:120']]);
-        $result = DB::transaction(function () use ($d) {
+        $browser = $r->is('store-api/*');
+        $result = DB::transaction(function () use ($d, $browser) {
             $otp = OtpChallenge::where('phone', $d['phone'])->lockForUpdate()->first();
             if (! $otp || $otp->consumed_at || $otp->expires_at->isPast() || $otp->attempts >= 5) {
                 return null;
@@ -56,10 +58,16 @@ class AuthController extends Controller
             $user->update(['phone_verified_at' => now()]);
             $otp->update(['consumed_at' => now()]);
 
-            return ['token' => $user->createToken('mobile', ['*'], now()->addDays(config('store.token_days')))->plainTextToken, 'token_type' => 'Bearer', 'user' => $user];
+            return $browser ? ['user' => $user] : ['token' => $user->createToken('mobile', ['*'], now()->addDays(config('store.token_days')))->plainTextToken, 'token_type' => 'Bearer', 'user' => $user];
         });
         if (! $result) {
             throw ValidationException::withMessages(['code' => 'رمز غير صالح أو منتهي الصلاحية.']);
+        }
+
+        if ($browser) {
+            Auth::guard('web')->login($result['user']);
+            $r->session()->regenerate();
+            $result['csrf_token'] = csrf_token();
         }
 
         return response()->json($result);
@@ -67,7 +75,12 @@ class AuthController extends Controller
 
     public function logout(Request $r)
     {
-        $r->user()->currentAccessToken()->delete();
+        if ($r->is('store-api/*')) {
+            Auth::guard('web')->logout();
+            $r->session()->regenerate();
+        } else {
+            $r->user()->currentAccessToken()->delete();
+        }
 
         return response()->noContent();
     }

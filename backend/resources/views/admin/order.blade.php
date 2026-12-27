@@ -33,6 +33,35 @@
 <section class="panel"><h2>تحديث الحالة</h2>@if(count($allowed))<form method="post" action="{{ route('admin.orders.status',$order) }}" class="filters">@csrf<input type="hidden" name="expected_status" value="{{ $order->status }}"><select name="status">@foreach($allowed as $status)<option value="{{ $status }}">{{ $labels[$status] }}</option>@endforeach</select><input name="reason" placeholder="سبب الإلغاء أو ملاحظة (اختياري للحالات الأخرى)" maxlength="500"><button class="btn">تأكيد التحديث</button></form>@else<p class="muted">لا توجد انتقالات متاحة لهذا الطلب.</p>@endif
 <p class="muted">لا يُجهّز الطلب الإلكتروني قبل تأكيد الدفع. الإلغاء من اللوحة متاح للمدير للطلبات النقدية غير المحصلة فقط؛ الاسترداد الإلكتروني يحتاج ربطًا لاحقًا.</p></section>
 <section class="panel"><h2>سجل إجراءات الفريق</h2>@forelse($events as $event)<div class="list-row"><span>{{ $event->details }}<small>{{ $event->name }}</small></span><small>{{ $event->created_at }}</small></div>@empty<p class="muted">لم تُسجّل إجراءات بعد.</p>@endforelse</section>
+@isset($quotation)
+    <section class="panel">
+        <p class="eyebrow">الربط مع Odoo</p>
+        <h2>عرض سعر الطلب</h2>
+        @if($quotation['sent'])
+            <p>{{ $quotation['sent']->status === 'draft' ? 'تم إنشاء المسودة والتحقق من الإجمالي.' : 'يحتاج الطلب مراجعة في Odoo قبل أي إجراء آخر. تم منع تكرار الإرسال.' }}</p>
+            <p>المرجع <bdi>{{ $quotation['sent']->reference }}</bdi> · رقم العرض {{ $quotation['sent']->remote_id ?? 'غير مؤكد' }}</p>
+        @else
+            @if($quotation['denied'])
+                <p class="soft-note">رفض Odoo إنشاء المسودة لعدم كفاية الصلاحيات. بعد منح مستخدم الربط صلاحية إنشاء عروض الأسعار، أعد الموافقة على الطلب نفسه من هنا.</p>
+            @endif
+            <p class="muted">معاينة بعد الخصم. يُحفظ العرض كمسودة باسم حساب المتجر، دون إرسال بيانات العميل أو تأكيد البيع أو إصدار فاتورة.</p>
+            @foreach($quotation['values']['order_line'] as $line)
+                <div class="list-row"><span>{{ $line[2]['name'] }} <small>{{ $line[2]['product_id'] ? 'Odoo #'.$line[2]['product_id'] : 'غير مرتبط' }}</small></span>
+                    <span>{{ $line[2]['product_uom_qty'] }} × {{ number_format($line[2]['price_unit'],2) }} ر.س</span></div>
+            @endforeach
+            <div class="list-row"><strong>الإجمالي</strong><strong>{{ $order->total }} ر.س</strong></div>
+            @if($quotation['errors'])
+                <ul class="soft-note">@foreach($quotation['errors'] as $warning)<li>{{ $warning }}</li>@endforeach</ul>
+            @else
+                <form action="{{ route('admin.odoo.approve',$order) }}" method="post" class="filters">@csrf
+                    <input type="hidden" name="token" value="{{ $quotation['token'] }}">
+                    <label><input type="checkbox" name="approval" value="1" required> أوافق على إنشاء عرض حقيقي لهذا الطلب وحده باسم {{ config('odoo.partner_name') ?: 'حساب المتجر' }} (رقم {{ $quotation['values']['partner_id'] }}) في Odoo، دون تأكيد البيع</label>
+                    <button class="btn">إنشاء مسودة عرض السعر</button>
+                </form>
+            @endif
+        @endif
+    </section>
+@endisset
 @endsection
 
 

@@ -36,10 +36,13 @@ class PaymentController extends Controller
             return response()->json(['checkout_url' => $payment->checkout_url, 'mode' => 'test']);
         }
         try {
+            $returnUrl = $request->is('store-api/*')
+                ? route('payment.return', ['order' => $order->id, 'channel' => 'web'])
+                : config('payments.return_url');
             $invoice = $gateway->request('POST', 'invoices', [
                 'amount' => Money::cents($order->total), 'currency' => 'SAR',
                 'description' => $order->order_number,
-                'success_url' => config('payments.return_url'), 'back_url' => config('payments.return_url'),
+                'success_url' => $returnUrl, 'back_url' => $returnUrl,
                 'expired_at' => now()->addMinutes(30)->toIso8601String(),
             ]);
             $host = parse_url($invoice['url'] ?? '', PHP_URL_HOST);

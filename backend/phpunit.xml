@@ -19,6 +19,12 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="ODOO_SCHEDULED_SYNC" value="false" force="true"/>
+        <env name="ODOO_ROTATE_KEYS" value="false" force="true"/>
+        <env name="ODOO_SEND_QUOTES" value="false" force="true"/>
+        <env name="ODOO_QUOTE_PARTNER_NAME" value="" force="true"/>
+        <env name="ODOO_KG_CATEGORIES" value="" force="true"/>
+        <env name="ODOO_NEW_AFTER" value="0" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

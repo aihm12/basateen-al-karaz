@@ -13,7 +13,9 @@ class CatalogController extends Controller
 {
     public function categories()
     {
-        return response()->json(['data' => Category::where('is_active', true)->orderBy('sort_order')->get()]);
+        return response()->json(['data' => Category::where('is_active', true)
+            ->whereHas('products', fn ($query) => $query->where('is_active', true))
+            ->orderBy('sort_order')->get()]);
     }
 
     private function productsQuery()

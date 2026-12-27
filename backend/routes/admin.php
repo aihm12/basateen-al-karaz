@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DriverController;
+use App\Http\Controllers\Admin\OdooController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Middleware\StaffAccess;
@@ -26,6 +27,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('account', [SettingsController::class, 'account'])->name('account');
         Route::post('account/password', [SettingsController::class, 'password'])->name('password');
         Route::middleware(StaffAccess::class.':manager')->group(function () {
+            Route::get('odoo', [OdooController::class, 'index'])->name('odoo');
+            Route::post('orders/{order}/odoo', [OdooController::class, 'approve'])->middleware('throttle:6,1')->name('odoo.approve');
+            Route::post('odoo/refresh', [OdooController::class, 'refresh'])->middleware('throttle:6,1')->name('odoo.refresh');
+            Route::post('odoo/add', [OdooController::class, 'add'])->middleware('throttle:6,1')->name('odoo.add');
+            Route::post('odoo/check', [OdooController::class, 'check'])->middleware('throttle:6,1')->name('odoo.check');
+            Route::post('odoo/preview', [OdooController::class, 'preview'])->middleware('throttle:20,1')->name('odoo.preview');
             Route::post('orders/{order}/assign', [DriverController::class, 'assign'])->name('orders.assign');
             Route::get('products', [CatalogController::class, 'index'])->name('products');
             Route::get('products/create', [CatalogController::class, 'edit'])->name('products.create');

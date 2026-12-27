@@ -1,8 +1,17 @@
 <?php
 
+use App\Http\Controllers\WebsiteController;
+use App\Http\Middleware\WebsiteResponse;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'storefront')->name('storefront');
+Route::get('/', [WebsiteController::class, 'shop'])->name('storefront');
+Route::view('/about', 'storefront')->name('store.info');
 require __DIR__.'/admin.php';
 
-Route::get('/payment/return', fn () => response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>العودة إلى بساتين الكرز</title><body style="font-family: sans-serif; padding: 32px; text-align: center"><h1>العودة إلى بساتين الكرز</h1><p>عد إلى التطبيق وافتح تفاصيل الطلب، ثم اضغط «التحقق من نتيجة الدفع».</p><p>إغلاق صفحة الدفع أو الوصول إلى هذه الصفحة لا يعني تأكيد الدفع؛ تُراجع النتيجة من ميسر داخل التطبيق.</p></body></html>')->header('Cache-Control', 'no-store'));
+Route::get('/shop', [WebsiteController::class, 'shop'])->name('shop');
+Route::middleware(WebsiteResponse::class)->prefix('store-api')->group(function () {
+    Route::get('session', [WebsiteController::class, 'session']);
+    require __DIR__.'/api.php';
+});
+
+Route::get('/payment/return', [WebsiteController::class, 'paymentReturn'])->name('payment.return');

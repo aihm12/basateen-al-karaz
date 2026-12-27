@@ -15,18 +15,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('auth/send-otp', [AuthController::class, 'send'])->middleware('throttle:otp-send');
 Route::post('auth/verify-otp', [AuthController::class, 'verify'])->middleware('throttle:otp-verify');
-Route::post('auth/firebase', FirebaseAuthController::class)->middleware('throttle:otp-verify');
-Route::middleware('throttle:api')->group(function () {
+$website = trim(Route::getLastGroupPrefix(), '/') === 'store-api';
+if (! $website) {
+    Route::post('auth/firebase', FirebaseAuthController::class)->middleware('throttle:otp-verify');
+}
+Route::middleware('throttle:api')->group(function () use ($website) {
     Route::get('payment-config', [PaymentController::class, 'config']);
     Route::get('categories', [CatalogController::class, 'categories']);
     Route::get('products', [CatalogController::class, 'products']);
     Route::get('products/{id}', [CatalogController::class, 'product'])->whereNumber('id');
     Route::get('branches', [CatalogController::class, 'branches']);
     Route::get('delivery-slots', [CatalogController::class, 'slots']);
-    Route::middleware(['auth:sanctum', ActiveCustomer::class])->group(function () {
+    Route::middleware([$website ? 'auth:web' : 'auth:sanctum', ActiveCustomer::class])->group(function () use ($website) {
         Route::get('me', fn (Request $r) => $r->user());
-        Route::put('device-token', [DeviceTokenController::class, 'store']);
-        Route::delete('device-token', [DeviceTokenController::class, 'destroy']);
+        if (! $website) {
+            Route::put('device-token', [DeviceTokenController::class, 'store']);
+            Route::delete('device-token', [DeviceTokenController::class, 'destroy']);
+        }
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('addresses', [AccountController::class, 'addresses']);
         Route::post('addresses', [AccountController::class, 'addAddress']);
@@ -41,7 +46,9 @@ Route::middleware('throttle:api')->group(function () {
         Route::get('orders', [OrderController::class, 'index']);
         Route::post('orders', [OrderController::class, 'store']);
         Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
-        Route::post('orders/{id}/native-payment-session', [NativePaymentController::class, 'session'])->whereNumber('id');
+        if (! $website) {
+            Route::post('orders/{id}/native-payment-session', [NativePaymentController::class, 'session'])->whereNumber('id');
+        }
         Route::post('orders/{id}/native-verify-payment', [NativePaymentController::class, 'verify'])->whereNumber('id');
         Route::post('orders/{id}/payment-session', [PaymentController::class, 'session'])->whereNumber('id');
         Route::post('orders/{id}/verify-payment', [PaymentController::class, 'verify'])->whereNumber('id');

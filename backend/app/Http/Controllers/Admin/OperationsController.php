@@ -9,6 +9,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Staff;
 use App\Services\AdminOrderService;
+use App\Services\OdooClient;
+use App\Services\OdooQuotation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,8 +48,11 @@ class OperationsController extends Controller
     public function show(Order $order, AdminOrderService $service): View
     {
         $order->load('user', 'items.options', 'branch', 'delivery', 'payments');
+        if (Auth::guard('staff')->user()->role === 'manager' && app(OdooClient::class)->configured()) {
+            $quotation = app(OdooQuotation::class)->review($order);
+        }
 
-        return view('admin.order', ['order' => $order, 'labels' => AdminOrderService::LABELS, 'drivers' => Staff::where('role', 'driver')->where('is_active', true)->get(), 'allowed' => $service->allowed($order, Auth::guard('staff')->user()), 'events' => DB::table('admin_events')->join('staff', 'staff.id', '=', 'admin_events.staff_id')->where('order_id', $order->id)->select('admin_events.*', 'staff.name')->latest('admin_events.id')->get()]);
+        return view('admin.order', ['quotation' => $quotation ?? null, 'order' => $order, 'labels' => AdminOrderService::LABELS, 'drivers' => Staff::where('role', 'driver')->where('is_active', true)->get(), 'allowed' => $service->allowed($order, Auth::guard('staff')->user()), 'events' => DB::table('admin_events')->join('staff', 'staff.id', '=', 'admin_events.staff_id')->where('order_id', $order->id)->select('admin_events.*', 'staff.name')->latest('admin_events.id')->get()]);
     }
 
     public function status(Request $r, Order $order, AdminOrderService $service): RedirectResponse
