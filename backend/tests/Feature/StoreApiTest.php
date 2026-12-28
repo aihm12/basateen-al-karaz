@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\BranchProductVariant;
-use App\Models\DeliverySlot;
+use App\Services\DeliveryHours;
 use App\Models\OtpChallenge;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -37,6 +37,17 @@ class StoreApiTest extends TestCase
     private function checkout(string $key = 'test-order-0001', array $extra = [])
     {
         return $this->postJson('/api/orders', array_merge(['delivery_type' => 'pickup', 'payment_method' => 'cash'], $extra), ['Idempotency-Key' => $key]);
+    }
+
+    public function test_hiding_products_hides_empty_sections_but_preserves_their_records(): void
+    {
+        $product = Product::where('sku', 'BK-DEMO-1')->firstOrFail();
+        Product::where('category_id', $product->category_id)->update(['is_active' => false]);
+        $this->getJson('/api/products/'.$product->id)->assertNotFound();
+        $this->getJson('/api/products?category_id='.$product->category_id)->assertJsonCount(0, 'data');
+        $this->getJson('/api/categories')->assertJsonMissing(['id' => $product->category_id]);
+        $product->refresh()->update(['is_active' => true]);
+        $this->getJson('/api/categories')->assertJsonFragment(['id' => $product->category_id]);
     }
 
     public function test_catalog_and_seed_are_complete_and_repeatable(): void
@@ -153,19 +164,38 @@ class StoreApiTest extends TestCase
         $this->assertDatabaseHas('branch_product_variants', ['product_variant_id' => 2, 'stock_quantity' => 1]);
     }
 
-    public function test_delivery_address_slot_capacity_and_snapshot(): void
+    public function test_immediate_delivery_saves_pin_without_a_slot_and_retries_after_closing(): void
     {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-28 00:59:59', 'Asia/Riyadh'));
         $this->customer();
-        $address = $this->postJson('/api/addresses', ['label' => 'Home', 'district' => 'حي تجريبي', 'street' => 'Street', 'delivery_zone_id' => 1, 'maps_url' => 'https://maps.app.goo.gl/example'])->assertCreated()->json('data.id');
-        $date = now()->addDay()->toDateString();
-        $slot = DeliverySlot::where('day_of_week', now()->addDay()->dayOfWeek)->first();
-        $slot->update(['max_orders' => 1]);
+        $address = ['label' => 'Home', 'district' => 'حي تجريبي', 'street' => 'Street', 'delivery_zone_id' => 1];
+        $this->postJson('/api/addresses', $address + ['latitude' => 24.7])->assertUnprocessable();
+        $id = $this->postJson('/api/addresses', $address + ['latitude' => 24.7123456, 'longitude' => 46.7654321])->assertCreated()->json('data.id');
         $this->addTomatoes(8);
-        $details = ['delivery_type' => 'delivery', 'address_id' => $address, 'delivery_date' => $date, 'delivery_slot_id' => $slot->id];
-        $this->checkout('delivery-order-1', $details)->assertCreated()->assertJsonPath('data.delivery_fee', '10.00')->assertJsonPath('data.total', '70.00')->assertJsonPath('data.address_snapshot.street', 'Street')->assertJsonPath('data.address_snapshot.maps_url', 'https://maps.app.goo.gl/example');
+        $details = ['delivery_type' => 'delivery', 'address_id' => $id];
+        $this->checkout('old-schedule', $details + ['delivery_date' => '2026-12-29', 'delivery_slot_id' => 2])->assertUnprocessable();
+        $order = $this->checkout('delivery-order-1', $details)->assertCreated()
+            ->assertJsonPath('data.delivery_fee', '10.00')->assertJsonPath('data.total', '70.00')
+            ->assertJsonPath('data.address_snapshot.street', 'Street')
+            ->assertJsonPath('data.delivery_date', null)->assertJsonPath('data.delivery_slot_id', null);
+        $this->assertSame(24.7123456, (float) $order->json('data.address_snapshot.latitude'));
+        $this->assertSame(46.7654321, (float) $order->json('data.address_snapshot.longitude'));
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-28 01:00:00', 'Asia/Riyadh'));
+        $this->checkout('delivery-order-1', $details)->assertCreated()->assertJsonPath('data.id', $order->json('data.id'));
         $this->addTomatoes(8);
-        $this->checkout('delivery-order-2', $details)->assertUnprocessable();
+        $this->checkout('delivery-order-2', $details)->assertUnprocessable()->assertJsonValidationErrors('delivery_type');
+        $this->checkout('pickup-closed')->assertCreated();
         $this->assertDatabaseCount('deliveries', 1);
+    }
+
+    public function test_saudi_delivery_hours_and_branch_status_are_consistent(): void
+    {
+        foreach (['00:00:00'=>true, '00:59:59'=>true, '01:00:00'=>false, '06:59:59'=>false, '07:00:00'=>true, '23:59:59'=>true] as $time=>$open) {
+            $this->travelTo(\Carbon\Carbon::parse('2026-12-28 '.$time, 'Asia/Riyadh')->utc());
+            $this->assertSame($open, DeliveryHours::status()['open']);
+            $this->assertGreaterThan(0, DeliveryHours::status()['seconds_to_change']);
+            $this->getJson('/api/branches')->assertOk()->assertJsonPath('data.0.immediate_delivery.open', $open);
+        }
     }
 
     public function test_delivery_cannot_use_other_customers_address(): void
@@ -174,7 +204,7 @@ class StoreApiTest extends TestCase
         $address = $first->addresses()->create(['label' => 'Home', 'district' => 'حي تجريبي', 'street' => 'Street', 'delivery_zone_id' => 1]);
         $this->customer('+966500000002');
         $this->addTomatoes(8);
-        $this->checkout('foreign-address', ['delivery_type' => 'delivery', 'address_id' => $address->id, 'delivery_date' => now()->addDay()->toDateString(), 'delivery_slot_id' => 1])->assertNotFound();
+        $this->checkout('foreign-address', ['delivery_type' => 'delivery', 'address_id' => $address->id])->assertNotFound();
     }
 
     public function test_integration_failure_rolls_back_order_payment_stock_and_cart(): void

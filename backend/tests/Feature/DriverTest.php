@@ -59,7 +59,7 @@ class DriverTest extends TestCase
         $this->post('/admin/orders/'.$order->id.'/assign', ['driver_staff_id' => $other->id])->assertForbidden();
         $this->login($owner);
         $this->get('/admin/driver')->assertOk()->assertSee($order->order_number);
-        $this->get('/admin/driver/orders/'.$order->id)->assertOk()->assertSee('www.google.com/maps', false)->assertSee('https://maps.app.goo.gl/example', false);
+        $this->get('/admin/driver/orders/'.$order->id)->assertOk()->assertSee('www.google.com/maps/dir/', false)->assertSee('destination=24.7%2C46.7', false)->assertSee('https://maps.app.goo.gl/example', false);
     }
 
     public function test_driver_workflow_requires_cash_collection_and_records_delivery(): void

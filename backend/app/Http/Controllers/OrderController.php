@@ -19,7 +19,10 @@ class OrderController extends Controller
 
     public function store(Request $r, OrderService $service)
     {
-        $d = $r->validate(['delivery_type' => 'required|in:pickup,delivery', 'payment_method' => 'required|in:cash,moyasar', 'address_id' => 'required_if:delivery_type,delivery|prohibited_if:delivery_type,pickup|integer', 'delivery_date' => 'required_if:delivery_type,delivery|prohibited_if:delivery_type,pickup|date_format:Y-m-d|after_or_equal:today|before_or_equal:'.now()->addDays(30)->toDateString(), 'delivery_slot_id' => 'required_if:delivery_type,delivery|prohibited_if:delivery_type,pickup|integer', 'coupon_code' => 'nullable|string|max:50', 'customer_notes' => 'nullable|string|max:1000']);
+        $d = $r->validate(['delivery_type' => 'required|in:pickup,delivery', 'payment_method' => 'required|in:cash,moyasar', 'address_id' => 'required_if:delivery_type,delivery|prohibited_if:delivery_type,pickup|integer', 'delivery_date' => 'prohibited', 'delivery_slot_id' => 'prohibited', 'coupon_code' => 'nullable|string|max:50', 'customer_notes' => 'nullable|string|max:1000'], [
+            'delivery_date.prohibited' => 'التوصيل فوري الآن. حدّث الصفحة أو التطبيق للطلب دون موعد.',
+            'delivery_slot_id.prohibited' => 'التوصيل فوري الآن. حدّث الصفحة أو التطبيق للطلب دون موعد.',
+        ]);
         $key = $r->header('Idempotency-Key');
         validator(['key' => $key], ['key' => 'required|string|min:8|max:80|regex:/^[a-zA-Z0-9_-]+$/'])->validate();
         $order = $service->checkout($r->user(), $d, $key);

@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Category;
-use App\Models\DeliverySlot;
 use App\Models\Product;
-use Carbon\Carbon;
+use App\Services\DeliveryHours;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
@@ -37,15 +36,19 @@ class CatalogController extends Controller
 
     public function branches()
     {
-        return response()->json(['data' => Branch::where('is_active', true)->with(['deliveryZones' => fn ($q) => $q->where('is_active', true)])->get()]);
+        $hours = DeliveryHours::status();
+        $branches = Branch::where('is_active', true)
+            ->with(['deliveryZones' => fn ($q) => $q->where('is_active', true)])->get();
+        foreach ($branches as $branch) {
+            $branch->immediate_delivery = $hours;
+        }
+
+        return response()->json(['data' => $branches])->header('Cache-Control', 'no-store');
     }
 
-    public function slots(Request $r)
+    public function slots()
     {
-        $d = $r->validate(['branch_id' => 'required|integer|exists:branches,id', 'date' => 'required|date_format:Y-m-d|after_or_equal:today|before_or_equal:'.now()->addDays(30)->toDateString()]);
-        $date = Carbon::parse($d['date']);
-        $slots = DeliverySlot::where('branch_id', $d['branch_id'])->whereHas('branch', fn ($q) => $q->where('is_active', true))->where('is_active', true)->where('day_of_week', $date->dayOfWeek)->withCount(['orders as booked' => fn ($q) => $q->whereDate('delivery_date', $d['date'])->where('status', '!=', 'cancelled')])->get()->filter(fn ($s) => $s->booked < $s->max_orders && Carbon::parse($d['date'].' '.$s->start_time)->isFuture())->values();
-
-        return response()->json(['data' => $slots]);
+        // Legacy builds must not offer appointments the store no longer accepts.
+        return response()->json(['data' => [], 'message' => 'التوصيل فوري. استخدم النسخة المحدّثة لطلب التوصيل.']);
     }
 }
