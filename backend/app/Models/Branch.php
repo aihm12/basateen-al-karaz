@@ -12,7 +12,7 @@ class Branch extends Model
 
     protected function casts(): array
     {
-        return ['opening_hours' => 'array', 'is_active' => 'boolean', 'delivery_enabled' => 'boolean', 'pickup_enabled' => 'boolean'];
+        return ['delivery_pricing' => 'array', 'opening_hours' => 'array', 'is_active' => 'boolean', 'delivery_enabled' => 'boolean', 'pickup_enabled' => 'boolean'];
     }
 
     public function variants()

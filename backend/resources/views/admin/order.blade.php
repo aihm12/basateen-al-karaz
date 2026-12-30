@@ -7,6 +7,9 @@
 <section class="panel"><h2>التسليم والدفع</h2><p>{{ $order->delivery_type==='pickup'?'استلام من المتجر':($order->delivery_date?'توصيل للعنوان':'توصيل فوري') }} · {{ $order->branch->name }}</p><p dir="ltr">{{ $order->user->phone }}</p>
 @if($order->address_snapshot)<div class="soft-note">@foreach(['district'=>'الحي','street'=>'الشارع','building_number'=>'المبنى','floor'=>'الطابق','apartment'=>'الشقة','instructions'=>'تعليمات'] as $key=>$label)@if($order->address_snapshot[$key]??null)<div>{{ $label }}: {{ $order->address_snapshot[$key] }}</div>@endif @endforeach</div>@endif
 @if($order->delivery_date)<p>{{ $order->delivery_date->format('Y/m/d') }} · {{ $order->delivery_slot_snapshot['start_time']??'' }} — {{ $order->delivery_slot_snapshot['end_time']??'' }}</p>@endif
+@if(isset($order->address_snapshot['distance_m']))
+<p>المسافة المباشرة من الفرع <bdi>{{ number_format($order->address_snapshot['distance_m'] / 1000, 3) }}</bdi> كم</p>
+@endif
 @php($lat=$order->address_snapshot['latitude']??null)
 @php($lng=$order->address_snapshot['longitude']??null)
 @if(is_numeric($lat) && is_numeric($lng) && abs($lat)<=90 && abs($lng)<=180)

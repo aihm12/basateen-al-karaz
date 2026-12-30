@@ -188,6 +188,65 @@ class StoreApiTest extends TestCase
         $this->assertDatabaseCount('deliveries', 1);
     }
 
+    private function enableRiyadh(): array
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-12-28 12:00:00', 'Asia/Riyadh'));
+        $p = ['free_km'=>2, 'near_km'=>5, 'near_fee'=>7, 'far_km'=>10, 'far_fee'=>12,
+            'extra_fee'=>1, 'minimum'=>50, 'free_above'=>150, 'max_km'=>null];
+        \App\Models\Branch::findOrFail(1)->update(['latitude'=>24.801834, 'longitude'=>46.5929671, 'delivery_pricing'=>$p]);
+
+        return $p;
+    }
+
+    public function test_distance_bands_use_raw_meters_and_minimum_after_coupon(): void
+    {
+        $p = $this->enableRiyadh();
+        foreach ([[0,0],[2000,0],[2000.01,700],[5000,700],[5000.01,1200],[10000,1200],[10000.01,1300],[11000,1300],[11000.01,1400]] as [$meters,$fee]) {
+            $this->assertSame($fee, \App\Services\RiyadhDelivery::fee($p, $meters, 5000));
+        }
+        $this->assertSame(0, \App\Services\RiyadhDelivery::fee($p, 25000, 15000));
+        $this->customer();
+        $point = ['branch_id'=>1, 'latitude'=>24.801834, 'longitude'=>46.5929671];
+        $this->postJson('/api/delivery/location', $point)->assertOk()->assertJsonPath('data.district', 'حي الملقا')->assertJsonPath('data.delivery_fee','0.00');
+        $id = $this->postJson('/api/addresses', $point + ['label'=>'Home','street'=>'test'])->assertCreated()->json('data.id');
+        $this->addTomatoes(8);
+        $this->postJson('/api/delivery/quote',['address_id'=>$id,'coupon_code'=>'WELCOME20'])->assertUnprocessable()->assertJsonValidationErrors('cart');
+        $this->postJson('/api/delivery/quote',['address_id'=>$id])->assertOk()->assertJsonPath('data.total','60.00');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_distance_quote_is_checked_again_on_submission(): void
+    {
+        $this->enableRiyadh();
+        $this->customer();
+        $address = ['branch_id'=>1,'label'=>'Home','street'=>'test'];
+        $this->postJson('/api/addresses', $address)->assertUnprocessable();
+        $this->postJson('/api/addresses', $address + ['latitude'=>24.19,'longitude'=>47.3])->assertUnprocessable();
+        $id = $this->postJson('/api/addresses', $address + ['latitude'=>24.7136,'longitude'=>46.6753,'district'=>'wrong'])->assertCreated()
+            ->assertJsonPath('data.district','حي الورود')->json('data.id');
+        $this->addTomatoes(10);
+        $q = $this->postJson('/api/delivery/quote',['address_id'=>$id, 'coupon_code'=>'WELCOME20'])->assertOk()->assertJsonPath('data.discount','15.00')->json('data');
+        $this->assertGreaterThan(10000,$q['distance_m']);
+        $this->assertGreaterThan(12,(float)$q['delivery_fee']);
+        $data = ['delivery_type'=>'delivery', 'address_id'=>$id, 'coupon_code'=>'WELCOME20', 'expected_total'=>$q['total']];
+        $this->checkout('wrongfee1', $data + ['expected_fee'=>'0.00'])->assertUnprocessable()->assertJsonValidationErrors('expected_fee');
+        $this->assertDatabaseCount('orders', 0);
+        $this->checkout('rightfee1', $data + ['expected_fee'=>$q['delivery_fee']])->assertCreated()
+            ->assertJsonPath('data.total',$q['total'])->assertJsonPath('data.delivery_fee',$q['delivery_fee'])
+            ->assertJsonPath('data.address_snapshot.distance_m',$q['distance_m']);
+    }
+
+    public function test_coverage_precedes_free_shipping(): void
+    {
+        $p = $this->enableRiyadh();
+        $p['max_km'] = 5;
+        \App\Models\Branch::findOrFail(1)->update(['delivery_pricing'=>$p]);
+        $this->customer();
+        $this->postJson('/api/delivery/location',['branch_id'=>1,'latitude'=>24.7136,'longitude'=>46.6753])->assertUnprocessable();
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        \App\Services\RiyadhDelivery::fee($p, 5001, 20000);
+    }
+
     public function test_saudi_delivery_hours_and_branch_status_are_consistent(): void
     {
         foreach (['00:00:00'=>true, '00:59:59'=>true, '01:00:00'=>false, '06:59:59'=>false, '07:00:00'=>true, '23:59:59'=>true] as $time=>$open) {

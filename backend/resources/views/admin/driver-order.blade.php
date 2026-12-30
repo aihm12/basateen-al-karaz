@@ -4,6 +4,9 @@
 <a href="{{ route('admin.driver.index') }}">← طلباتي</a><div class="page-heading"><div><h1>{{ $labels[$order->status] }}</h1><small>{{ $order->order_number }}</small></div><span class="badge">{{ $order->total }} ر.س</span></div>
 <section class="panel"><h2>من المتجر إلى العميل</h2><p>الفرع: {{ $order->branch->name }}</p><strong>{{ $order->user->name }}</strong><p><a class="btn secondary" href="tel:{{ $order->user->phone }}">اتصال بالعميل</a></p>
 @foreach(['district'=>'الحي','street'=>'الشارع','building_number'=>'المبنى','floor'=>'الطابق','apartment'=>'الشقة','instructions'=>'تعليمات'] as $key=>$label)@if($order->address_snapshot[$key]??null)<p>{{ $label }}: {{ $order->address_snapshot[$key] }}</p>@endif @endforeach
+@if(isset($order->address_snapshot['distance_m']))
+<p>المسافة المباشرة من الفرع <bdi>{{ number_format($order->address_snapshot['distance_m'] / 1000, 3) }}</bdi> كم</p>
+@endif
 @php($lat=$order->address_snapshot['latitude']??null) @php($lng=$order->address_snapshot['longitude']??null)
 @if(is_numeric($lat) && is_numeric($lng) && abs($lat)<=90 && abs($lng)<=180)<a class="btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ urlencode($lat.','.$lng) }}">بدء الاتجاهات إلى العميل ↗</a>@endif
 @if($order->address_snapshot['maps_url']??null)<p><a class="btn" target="_blank" rel="noopener noreferrer" href="{{ $order->address_snapshot['maps_url'] }}">فتح موقع العميل في Google Maps ↗</a></p>@endif

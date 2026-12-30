@@ -48,6 +48,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('delivery', [SettingsController::class, 'delivery'])->name('delivery');
             Route::post('delivery/zones/{zone?}', [SettingsController::class, 'zone'])->name('zones.save');
             Route::post('delivery/slots/{slot?}', [SettingsController::class, 'slot'])->name('slots.save');
+            Route::post('branches/{branch}/distance', [SettingsController::class, 'distance'])->name('branches.distance');
             Route::post('branches/{branch}', [SettingsController::class, 'branch'])->name('branches.save');
             Route::get('team', [SettingsController::class, 'team'])->name('team');
             Route::post('team/{staff?}', [SettingsController::class, 'staff'])->name('team.save');

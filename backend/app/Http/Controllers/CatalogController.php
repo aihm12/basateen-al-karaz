@@ -41,6 +41,9 @@ class CatalogController extends Controller
             ->with(['deliveryZones' => fn ($q) => $q->where('is_active', true)])->get();
         foreach ($branches as $branch) {
             $branch->immediate_delivery = $hours;
+            if ($branch->delivery_pricing) {
+                $branch->setRelation('deliveryZones', collect());
+            }
         }
 
         return response()->json(['data' => $branches])->header('Cache-Control', 'no-store');

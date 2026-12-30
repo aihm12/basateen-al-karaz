@@ -34,6 +34,8 @@ Route::middleware('throttle:api')->group(function () use ($website) {
         }
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('addresses', [AccountController::class, 'addresses']);
+        Route::post('delivery/location', [AccountController::class, 'location']);
+        Route::post('delivery/quote', [OrderController::class, 'quote']);
         Route::post('addresses', [AccountController::class, 'addAddress']);
         Route::get('favorites', [AccountController::class, 'favorites']);
         Route::put('favorites/{id}', [AccountController::class, 'favorite'])->whereNumber('id');

@@ -71,6 +71,29 @@ class SettingsController extends Controller
         return back()->with('success', 'تم حفظ الموعد.');
     }
 
+    public function distance(Request $r, Branch $branch): RedirectResponse
+    {
+        $price = 'required|numeric|decimal:0,2|min:0|max:9999';
+        $radius = 'required|numeric|decimal:0,3|min:0|max:150';
+        $values = $r->validate([
+            'latitude' => 'required|numeric|between:-90,90|decimal:0,7',
+            'longitude' => 'required|numeric|between:-180,180|decimal:0,7',
+            'free_km' => $radius, 'near_km' => $radius.'|gt:free_km', 'far_km' => $radius.'|gt:near_km',
+            'near_fee' => $price, 'far_fee' => $price.'|gte:near_fee', 'extra_fee' => $price,
+            'minimum' => $price, 'free_above' => 'nullable|numeric|decimal:0,2|gte:minimum|max:999999',
+            'max_km' => 'nullable|numeric|decimal:0,3|gt:0|max:150',
+        ]);
+        if (! \App\Services\RiyadhDelivery::district($values['latitude'], $values['longitude'])) {
+            throw ValidationException::withMessages(['latitude' => 'اختر موقع الفرع داخل أحياء الرياض المشمولة.']);
+        }
+        $branch->update([
+            'latitude' => $values['latitude'], 'longitude' => $values['longitude'],
+            'delivery_pricing' => collect($values)->except(['latitude', 'longitude'])->all() + ['free_above' => null, 'max_km' => null],
+        ]);
+
+        return back()->with('success', 'تم حفظ تسعيرة المسافة داخل الرياض.');
+    }
+
     public function branch(Request $r, Branch $branch): RedirectResponse
     {
         $data = $r->validate(['name' => 'required|string|max:255', 'phone' => 'nullable|string|max:30', 'address' => 'nullable|string|max:1000', 'pickup_enabled' => 'required|boolean', 'delivery_enabled' => 'required|boolean', 'is_active' => 'required|boolean']);

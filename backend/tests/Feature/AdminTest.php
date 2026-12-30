@@ -58,6 +58,18 @@ class AdminTest extends TestCase
         $this->assertDatabaseMissing('products', ['name_ar' => 'hacked']);
     }
 
+    public function test_distance_settings_validate_city_and_band_order(): void
+    {
+        $this->manager();
+        $data = ['latitude'=>'24.801834', 'longitude'=>'46.5929671', 'free_km'=>'2', 'near_km'=>'5',
+            'near_fee'=>'7', 'far_km'=>'10', 'far_fee'=>'12', 'extra_fee'=>'1', 'minimum'=>'50', 'free_above'=>'150'];
+        $this->post('/admin/branches/1/distance', ['near_km'=>'1'] + $data)->assertSessionHasErrors('near_km');
+        $this->post('/admin/branches/1/distance', ['latitude'=>'25.8'] + $data)->assertSessionHasErrors('latitude');
+        $this->post('/admin/branches/1/distance', $data)->assertSessionHasNoErrors();
+        $this->assertSame('7', \App\Models\Branch::findOrFail(1)->delivery_pricing['near_fee']);
+        $this->get('/admin/delivery')->assertOk()->assertSee('46.5929671')->assertDontSee('أحياء — كل حي');
+    }
+
     public function test_manager_pages_render_and_escape_catalog_names(): void
     {
         $this->manager();
