@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none';">
+<title>صمّم باقتك | بساتين الكرز</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="designer.js"></script>
+</head>
+<body>
+<header class="top"><button id="back" type="button">رجوع</button><a class="logo" href="#store"><img alt="بساتين الكرز" src="/images/brand/wordmark.png"/></a><button id="basket" type="button">السلة <b id="badge">0</b></button></header>
+<div class="view" id="v-store">
+<section aria-label="بساتين الكرز" aria-roledescription="slider" id="hero" style="background-color:#741435">
+<div aria-hidden="true" class="lv" id="leaves"></div>
+<div class="track" id="track" tabindex="0"><div class="slide s1" data-c="#741435"><img alt="هرم فواكه حلزوني" class="hb" id="heroArt"/><div class="mid"><div class="slogan">فواكه.. بس شايفة نفسها شوي</div><h1>صمّم باقتك، ونجهزها لك</h1><button class="go1" id="go1" type="button">اختر باقتك</button></div></div>
+<div class="slide s2" data-c="#2c6233"><div class="mid"><div class="slogan">فواكه ودلّعناها</div><p>اختر فواكهك، وجرّب شكلها في هرم أو برج أو بوكس.</p></div></div>
+<div class="slide s3" data-c="#f3f8e6"><div class="mid"><img alt="بساتين الكرز" src="/images/brand/wordmark.png"/><p>زيّنها بكرزة أو اكتب كلمتك على كرت.</p></div></div></div>
+<div aria-hidden="true" class="lv front" id="leaves2"></div>
+<div class="nav" id="nav"></div>
+</section>
+<section aria-label="المناسبة" class="ask0">
+<fieldset><legend>وش المناسبة؟ (اختياري)</legend><div class="pills" data-for="occ"><button aria-pressed="false" data-v="ملكة" type="button">ملكة</button><button aria-pressed="false" data-v="ضيافة" type="button">ضيافة</button><button aria-pressed="false" data-v="زيارة" type="button">زيارة</button><button aria-pressed="false" data-v="تخرج" type="button">تخرج</button><button aria-pressed="false" data-v="ميلاد" type="button">ميلاد</button><button aria-pressed="false" data-v="مولود" type="button">مولود</button><button aria-pressed="false" data-v="هدية" type="button">هدية</button><button aria-pressed="false" data-v="عزيمة" type="button">عزيمة</button></div></fieldset>
+
+</section>
+<div class="shop">
+<section id="secGoods"><h2>اختر باقتك</h2><p class="lead">وبعدها غيّر فواكهها على كيفك.</p><div class="goods" id="goods"></div></section>
+<section><h2>أو ابدأ من فاكهتك</h2><p class="lead">اختر اللي تحب، ونسألك عن الشكل بعدها.</p><div class="items" id="items"></div></section>
+</div>
+</div>
+<div class="view" hidden="" id="v-design">
+<div class="build">
+<div class="pin">
+<div class="stage" id="stage">
+<canvas aria-label="هرم طبقات، وسط، بدون فواكه" id="view" role="img"></canvas>
+<div class="empty" id="empty">الصحن فاضي<br/>أضف أول فاكهة</div>
+<div id="tagNow"><mark class="coin"><small>وسط</small><strong>250</strong><small>ريال</small></mark></div><div class="tools a"><button disabled="" id="undo" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"></path></svg>تراجع</button><button id="orig" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"></path></svg>الأصلية</button></div>
+<div class="tools b"><button disabled="" id="mix" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"></path></svg>بدّلها</button></div>
+<div hidden="" id="say1" role="status"></div>
+</div>
+<div aria-label="خطوات التصميم" class="tabs" id="tabs" role="tablist"><button data-t="fruit" role="tab" type="button">الفواكه <span id="count">0/6</span></button><button data-t="size" role="tab" type="button">الحجم</button><button data-t="top" role="tab" type="button">الزينة</button><button data-t="shape" role="tab" type="button">الشكل</button></div>
+</div>
+<div class="steps">
+<section id="t-fruit"><div class="head"><h2>خلطات راعي البستان</h2></div><div class="combos" id="combos"></div>
+<div class="head"><h2>اختر على كيفك</h2><button class="link" id="clear" type="button">امسح الكل</button></div><div class="fruits" id="fruits"></div></section>
+<section hidden="" id="t-size"><div class="head"><h2>كم حجم باقتك؟</h2></div><div class="row" id="sizes"></div></section>
+<section hidden="" id="t-top"><div class="head"><h2>وش نحط فوقها؟</h2></div><div class="row" id="tops"></div><label class="say" for="card" hidden="" id="say">عبارة الكرت<input id="card" maxlength="32" placeholder="مثلاً: مبروك التخرج"/></label></section>
+<section hidden="" id="t-shape"><div class="head"><h2>شكل الباقة</h2></div><div class="shapes" id="shapes"></div><div class="mixes" hidden="" id="mixes"></div></section>
+<p class="hint">الرسم للتوضيح. قد يختلف ترتيب الفواكه عند التجهيز.</p>
+</div>
+</div>
+</div>
+<div class="bar" hidden="" id="bar"><span id="barText">اخترت: 0</span><div class="qty" hidden="" id="qty"><button aria-label="زيد العدد" data-d="1" type="button">+</button><span id="qn">1</span><button aria-label="نقّص العدد" data-d="-1" type="button">−</button></div><button id="act" type="button">اختر الشكل</button></div>
+<dialog aria-labelledby="askT" id="ask"><div class="head"><h2 id="askT">وش شكل باقتك؟</h2><button class="link" id="askX" type="button">إغلاق</button></div><div class="shapes" id="askShapes"></div></dialog>
+<div hidden="" id="toast" role="status"></div>
+
+</body></html>

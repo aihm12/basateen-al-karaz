@@ -68,6 +68,32 @@ class OdooSyncTest extends TestCase
         return $order->refresh();
     }
 
+    public function test_a_mixed_order_cannot_be_partially_exported_without_a_bouquet_link(): void
+    {
+        $order = $this->order($this->add());
+        $this->seed(\Database\Seeders\BouquetSeeder::class);
+        $variant = ProductVariant::where('sku', 'BK-BOUQUET-box-s')->firstOrFail();
+        $order->items()->create([
+            'product_id' => $variant->product_id, 'variant_id' => $variant->id,
+            'product_name' => $variant->product->name_ar, 'variant_name' => $variant->name_ar,
+            'quantity' => 1, 'unit_price' => 150, 'total_price' => 150, 'tax_rate' => 15, 'tax' => 19.57,
+            'bouquet' => ['summary' => 'مانجو، كيوي · كرت · «مبروك»'],
+        ]);
+        $order->update(['subtotal' => 180, 'total' => 179, 'tax' => 23.35]);
+        config(['odoo.send_quotes' => true, 'odoo.partner_id' => 13]);
+        $service = app(OdooQuotation::class);
+        $review = $service->review($order->fresh());
+        $this->assertStringContainsString('باقة فواكه', implode(' ', $review['errors']));
+        $this->assertStringContainsString('مانجو، كيوي', collect($review['values']['order_line'])->last()[2]['name']);
+        try {
+            $service->approve($order, $this->manager, $review['token']);
+            $this->fail('The unlinked line must block the whole quotation.');
+        } catch (OdooException $e) {
+            $this->assertDatabaseCount('odoo_quotations', 0);
+        }
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/sale.order/create'));
+    }
+
     public function test_manager_selects_only_reviewed_goods_and_refresh_does_not_duplicate(): void
     {
         $page = $this->post('/admin/odoo/preview', ['branch' => $this->branch, 'warehouse' => 9])->assertOk()->assertSee('خوخ');

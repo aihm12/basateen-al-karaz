@@ -12,7 +12,7 @@ class CartItem extends Model
 
     protected function casts(): array
     {
-        return ['unit_price' => 'decimal:2'];
+        return ['bouquet' => 'array', 'unit_price' => 'decimal:2'];
     }
 
     public function cart()

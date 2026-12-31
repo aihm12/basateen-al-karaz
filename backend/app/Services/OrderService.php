@@ -35,6 +35,7 @@ class OrderService
         foreach ($cart->items->sortBy('variant_id') as $item) {
             $qty = $cart->items->where('variant_id', $item->variant_id)->sum('quantity');
             $quote = $this->cartService->quote($item->variant_id, $branch->id, $item->options->pluck('option_value_id')->all(), $qty);
+            $quote['bouquet'] = Bouquet::details($quote['variant'], $item->bouquet);
             $line = $quote['unit'] * $item->quantity;
             $subtotal += $line;
             $lines[] = [$item, $quote, $line];
@@ -124,7 +125,7 @@ class OrderService
             $order = Order::create(['order_number' => 'BK-'.Str::ulid(), 'user_id' => $user->id, 'branch_id' => $branch->id, 'address_id' => $address?->id, 'address_snapshot' => $address ? $address->only(['label', 'maps_url', 'latitude', 'longitude', 'district', 'street', 'building_number', 'floor', 'apartment', 'instructions']) + ['distance_m' => $summary['distance_m']] : null, 'subtotal' => Money::decimal($subtotal), 'discount' => Money::decimal($discount), 'delivery_fee' => Money::decimal($fee), 'tax' => Money::decimal($tax), 'total' => Money::decimal($subtotal - $discount + $fee), 'payment_method' => $data['payment_method'], 'delivery_type' => $data['delivery_type'], 'coupon_id' => $coupon?->id, 'customer_notes' => $data['customer_notes'] ?? null, 'idempotency_key' => $key, 'request_hash' => $hash]);
             foreach ($lines as $i => [$item,$q,$line]) {
                 $v = $q['variant'];
-                $oi = $order->items()->create(['stock_reserved' => $q['availability']->stock_quantity !== null, 'product_id' => $v->product_id, 'variant_id' => $v->id, 'product_name' => $v->product->name_ar, 'variant_name' => $v->name_ar, 'quantity' => $item->quantity, 'unit_price' => Money::decimal($q['unit']), 'total_price' => Money::decimal($line), 'tax_rate' => $v->product->tax_rate, 'tax' => Money::decimal($taxes[$i]), 'foodics_product_id' => $v->foodics_product_id ?? $v->product->foodics_product_id]);
+                $oi = $order->items()->create(['bouquet' => $q['bouquet'], 'stock_reserved' => $q['availability']->stock_quantity !== null, 'product_id' => $v->product_id, 'variant_id' => $v->id, 'product_name' => $v->product->name_ar, 'variant_name' => $v->name_ar, 'quantity' => $item->quantity, 'unit_price' => Money::decimal($q['unit']), 'total_price' => Money::decimal($line), 'tax_rate' => $v->product->tax_rate, 'tax' => Money::decimal($taxes[$i]), 'foodics_product_id' => $v->foodics_product_id ?? $v->product->foodics_product_id]);
                 foreach ($q['values'] as $value) {
                     $oi->options()->create(['option_name' => $value->group->name_ar, 'value_name' => $value->name_ar, 'price' => $value->additional_price, 'foodics_modifier_id' => $value->foodics_modifier_id]);
                 }

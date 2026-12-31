@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\DeliveryHours;
+use App\Services\Bouquet;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
@@ -13,13 +14,16 @@ class CatalogController extends Controller
     public function categories()
     {
         return response()->json(['data' => Category::where('is_active', true)
-            ->whereHas('products', fn ($query) => $query->where('is_active', true))
+            ->whereHas('products', fn ($query) => $query->where('is_active', true)
+                ->when(!request()->is('store-api/*'), fn ($q) => $q->where('sku', '!=', Bouquet::SKU)))
             ->orderBy('sort_order')->get()]);
     }
 
     private function productsQuery()
     {
-        return Product::where('is_active', true)->whereHas('category', fn ($q) => $q->where('is_active', true))->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true), 'optionGroups.values' => fn ($q) => $q->where('is_active', true)]);
+        return Product::where('is_active', true)
+            ->when(!request()->is('store-api/*'), fn ($q) => $q->where('sku', '!=', Bouquet::SKU))
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))->with(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true), 'optionGroups.values' => fn ($q) => $q->where('is_active', true)]);
     }
 
     public function products(Request $r)

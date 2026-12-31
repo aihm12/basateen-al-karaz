@@ -12,7 +12,7 @@ class OrderItem extends Model
 
     protected function casts(): array
     {
-        return ['stock_reserved' => 'boolean', 'unit_price' => 'decimal:2', 'total_price' => 'decimal:2', 'tax' => 'decimal:2', 'tax_rate' => 'decimal:2'];
+        return ['bouquet' => 'array', 'stock_reserved' => 'boolean', 'unit_price' => 'decimal:2', 'total_price' => 'decimal:2', 'tax' => 'decimal:2', 'tax_rate' => 'decimal:2'];
     }
 
     public function order()

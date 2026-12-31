@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Cart;
 use App\Models\User;
 use App\Services\CartService;
+use App\Services\Bouquet;
 use App\Services\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ class CartController extends Controller
 
     public function add(Request $r, CartService $service)
     {
-        $d = $r->validate(['branch_id' => 'required|integer|exists:branches,id', 'variant_id' => 'required|integer|exists:product_variants,id', 'quantity' => 'required|integer|min:1|max:99', 'option_value_ids' => 'sometimes|array|max:20', 'option_value_ids.*' => 'integer|distinct']);
+        $d = $r->validate(['branch_id' => 'required|integer|exists:branches,id', 'variant_id' => 'required|integer|exists:product_variants,id', 'quantity' => 'required|integer|min:1|max:99', 'bouquet' => 'sometimes|array:shape,size,fruits,top,card,occasion', 'option_value_ids' => 'sometimes|array|max:20', 'option_value_ids.*' => 'integer|distinct']);
         $cart = DB::transaction(function () use ($r, $d, $service) {
             User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             Branch::whereKey($d['branch_id'])->where('is_active', true)->firstOrFail();
@@ -30,7 +31,8 @@ class CartController extends Controller
             $cart->update(['branch_id' => $d['branch_id']]);
             $totalQuantity = $cart->items()->where('variant_id', $d['variant_id'])->sum('quantity') + $d['quantity'];
             $quote = $service->quote($d['variant_id'], $cart->branch_id, $d['option_value_ids'] ?? [], $totalQuantity);
-            $item = $cart->items()->create(['product_id' => $quote['variant']->product_id, 'variant_id' => $d['variant_id'], 'quantity' => $d['quantity'], 'unit_price' => Money::decimal($quote['unit'])]);
+            $details = Bouquet::details($quote['variant'], $d['bouquet'] ?? null);
+            $item = $cart->items()->create(['bouquet' => $details, 'product_id' => $quote['variant']->product_id, 'variant_id' => $d['variant_id'], 'quantity' => $d['quantity'], 'unit_price' => Money::decimal($quote['unit'])]);
             foreach ($quote['values'] as $v) {
                 $item->options()->create(['option_value_id' => $v->id, 'price' => $v->additional_price]);
             }

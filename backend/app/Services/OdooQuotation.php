@@ -61,6 +61,9 @@ final class OdooQuotation
             $sum += $net;
             $tax += Money::cents($item->tax);
             $name = $item->product_name.' · '.$item->variant_name;
+            if ($item->bouquet) {
+                $name .= ' · '.$item->bouquet['summary'];
+            }
             foreach ($item->options as $option) {
                 $name .= ' · '.$option->option_name.' '.$option->value_name;
             }
