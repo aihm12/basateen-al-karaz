@@ -107,10 +107,10 @@ const topOf=s=>s.top==='card'?'card:'+(s.card||''):s.top;
 const ease=x=>x<=0?0:x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2;
 
 
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(document.querySelector('meta[name="bouquet-options"]')?.content || location.search);
 if (parent === window) location.replace('/?section=cuts');
 window.addEventListener('message',event=>{
-  if(event.origin===location.origin && event.source===parent && event.data==='bk-retry')sync();
+  if(event.origin===window.origin && event.source===parent && event.data==='bk-retry')sync();
 });
 const PRICES={};
 for(const shape of SHAPES){
@@ -120,7 +120,7 @@ for(const shape of SHAPES){
     PRICES[shape.id][size.id]=value>0 && Number.isFinite(value)?value:null;
   }
 }
-const send=(action,extra={})=>parent.postMessage(JSON.stringify({type:'bk-bouquet',action,...extra}),location.origin);
+const send=(action,extra={})=>parent.postMessage(JSON.stringify({type:'bk-bouquet',action,...extra}),window.origin);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sprites={};
 for(const [id,draw] of Object.entries(DRAW)){
