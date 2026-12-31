@@ -184,18 +184,38 @@ function render(canvas,s){
   }
 }
 for(const shape of SHAPES){
-  const thumb=mk(520,560);
-  render(thumb,{shape:shape.id,size:'l',top:shape.id==='spiral'?'rings':'none',sel:shape.photos[0].mix.split(' ')});
-  shape.photos[0].src=thumb.toDataURL();
+  shape.photos[0].src='/cuts/photos/'+shape.id+'.jpg';
 }
+const arrangementPhotos=new Map();
 $('heroArt').src=SHAPES[1].photos[0].src;
 const cv=$('view'),sg=$('stage');
 let dirty=false,tTop=0;
-function remake(){
+const compare=document.createElement('button');
+compare.id='compare';
+compare.type='button';
+compare.hidden=true;
+sg.append(compare);
+compare.onclick=()=>{remake(compare.getAttribute('aria-pressed')!=='true');sync()};
+function remake(showOriginal=false){
   const r=cv.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);
   if(!r.width)return;
   cv.width=Math.round(r.width*scale);cv.height=Math.round(r.height*scale);
-  sg.style.background=shapeOf(st.shape).c+'55';render(cv,st);
+  const photo=arrangementPhotos.get(st.shape);
+  const standard=st.top===topDef(st.shape)&&st.sel.join()===mixFor(st).join()&&st.seed===1;
+  const comparing=showOriginal===true&&!standard&&!!photo;
+  if(comparing)$('say1').hidden=true;
+  compare.hidden=!photo||standard||!st.sel.length;
+  compare.setAttribute('aria-pressed',String(comparing));
+  compare.textContent=comparing?'عرض تصميمك':'صورة الباقة';
+  if(photo&&(standard||comparing)){
+    sg.style.background='#fff';
+    const factor=Math.min(cv.width*.93/photo.naturalWidth,cv.height*.96/photo.naturalHeight);
+    const w=photo.naturalWidth*factor,h=photo.naturalHeight*factor;
+    cv.getContext('2d').drawImage(photo,(cv.width-w)/2,(cv.height-h)/2,w,h);
+  }else{
+    sg.style.background=shapeOf(st.shape).c+'55';
+    render(cv,st);
+  }
   if(!calm)cv.animate([{opacity:.76,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:210});
 }
 new ResizeObserver(remake).observe(cv);
@@ -211,7 +231,7 @@ const undo=()=>{const p=past.pop();if(!p)return;({st}=JSON.parse(p));if(view==='
 const nm=(a,i)=>a.find(x=>x.id===i).n, names=l=>l.map(i=>byId[i].n).join('، ');
 const opt=(id,html,c='opt')=>`<button type="button" class="${c}" data-id="${id}">${html}</button>`;
 const LEAF='<svg viewBox="0 0 135 272" aria-hidden="true"><path d="M66 0C20 48-6 104 1 158c6 46 44 86 104 112 40-46 38-100 22-152C115 78 92 36 66 0Z"/></svg>',ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-$('goods').innerHTML=SHAPES.map(s=>`<button type="button" class="good${s.fit==='contain'?' blend':''}" data-id="${s.id}" style="--t:${s.c}">${LEAF}<img src="${s.photos[0].src}" alt="" style="object-fit:${s.fit}"><div><b>${s.n}</b><em>${ARROW}</em><span>${s.t}</span><ul class="tag">${SIZES.map(z=>`<li>${z.n}<strong>${sar(PRICES[s.id][z.id])}</strong></li>`).join('')}</ul></div></button>`).join('');
+$('goods').innerHTML=SHAPES.map(s=>`<button type="button" class="good" data-id="${s.id}" style="--t:${s.c}">${LEAF}<img src="${s.photos[0].src}" alt="" style="object-fit:${s.fit}"><div><b>${s.n}</b><em>${ARROW}</em><span>${s.t}</span><ul class="tag">${SIZES.map(z=>`<li>${z.n}<strong>${sar(PRICES[s.id][z.id])}</strong></li>`).join('')}</ul></div></button>`).join('');
 const pics=SHAPES.map(s=>opt(s.id,`<img src="${s.photos[0].src}" alt="" loading="lazy" style="object-fit:${s.fit}">${s.n}<strong class="cost"></strong>`)).join('');
 $('shapes').innerHTML=pics;$('askShapes').innerHTML=pics;
 $('sizes').innerHTML=SIZES.map(s=>opt(s.id,`${s.n}<small>${s.serves?s.serves+'<br>':''}لين ${s.max} أصناف</small><strong class="cost"></strong>`)).join('');
@@ -220,7 +240,51 @@ $('fruits').innerHTML=FRUITS.map(f=>opt(f.id,`<canvas width="120" height="120"><
 $('items').innerHTML=FRUITS.map(f=>opt(f.id,`<canvas width="160" height="160"></canvas>${f.n}<i>+</i>`,'item')).join('');
 COMBOS.forEach(c=>c.l=c.f.split(' ').filter(i=>byId[i]));
 $('combos').innerHTML=COMBOS.map((c,i)=>`<button type="button" class="combo" data-i="${i}"><span>${c.l.slice(0,3).map(f=>`<canvas width="80" height="80" data-id="${f}"></canvas>`).join('')}</span>${c.n}</button>`).join('');
-const icon1=(e,k)=>{const c=e.getContext('2d'),w=e.width;c.clearRect(0,0,w,w);{c.save();c.translate(w/2,w/2);c.scale(w/158,w/158);(ICON[k]||DRAW[k])(c);c.restore()}};
+const FRUIT_PATHS={"pineapple": "/images/catalog/odoo/bk-70.jpg", "orange": "/images/catalog/odoo/bk-74.jpg", "watermelon": "/images/catalog/odoo/bk-77.jpg", "pomegranate": "/images/catalog/odoo/bk-92.jpg", "melon": "/images/catalog/odoo/bk-95.jpg", "rGrape": "/images/catalog/odoo/bk-98.jpg", "kiwi": "/images/catalog/odoo/bk-109.jpg", "rApple": "/app/releases/20261231193501/catalog/apples-520.jpg", "mango": "/app/releases/20261231193501/catalog/mango-520.jpg", "strawberry": "/app/releases/20261231193501/catalog/strawberries-520.jpg", "cherry": "/app/releases/20261231193501/catalog/cherries-520.jpg"};
+// Square details from the original photographs, in source pixels.
+const fruitDetails={
+  blackberry:['layers',374,741,144],
+  gGrape:['layers',333,467,120],
+  dragon:['box',404,369,128],
+  raspberry:['tower',501,862,52],
+  blueberry:['tower',537,388,44],
+};
+const catalogPhotos=new Map();
+function fetchPhoto(src,ready){
+  const image=new Image();
+  image.decoding='async';
+  image.onload=()=>{if(image.naturalWidth>0)ready(image)};
+  image.src=src;
+}
+function drawListPhoto(ctx,size,id){
+  const detail=fruitDetails[id];
+  const image=detail?arrangementPhotos.get(detail[0]):catalogPhotos.get(id);
+  if(!image)return false;
+  const dim=detail?detail[3]:Math.min(image.naturalWidth,image.naturalHeight);
+  const x=detail?detail[1]:(image.naturalWidth-dim)/2;
+  const y=detail?detail[2]:(image.naturalHeight-dim)/2;
+  ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size*.49,0,T);ctx.clip();
+  ctx.drawImage(image,x,y,dim,dim,0,0,size,size);
+  ctx.restore();
+  return true;
+}
+function loadArtwork(){
+  for(const [id,file] of Object.entries(FRUIT_PATHS)){
+    fetchPhoto(file, image=>{
+      catalogPhotos.set(id,image);
+      icons();
+    });
+  }
+  for(const shape of SHAPES){
+    fetchPhoto(shape.photos[0].src, image=>{
+      arrangementPhotos.set(shape.id,image);
+      icons();
+      if(view==='design'&&st.shape===shape.id)remake();
+    });
+  }
+}
+
+const icon1=(e,k)=>{const c=e.getContext('2d'),w=e.width;c.clearRect(0,0,w,w);if(drawListPhoto(c,w,k))return;{c.save();c.translate(w/2,w/2);c.scale(w/158,w/158);(ICON[k]||DRAW[k])(c);c.restore()}};
 const icons=()=>{document.querySelectorAll('#fruits .opt,#items .item').forEach(b=>icon1(b.querySelector('canvas'),b.dataset.id));document.querySelectorAll('.combo canvas').forEach(e=>icon1(e,e.dataset.id));document.querySelectorAll('.ph canvas').forEach(e=>icon1(e,'cherry'))};
 icons();
 const shapeOf=i=>SHAPES.find(x=>x.id===i),mixOf=()=>(shapeOf(st.shape).photos[st.ph]||shapeOf(st.shape).photos[0]).mix.split(' ').filter(i=>byId[i]);
@@ -234,7 +298,7 @@ function sync(){
 
   const S=shapeOf(st.shape),ph=S.photos[0];
   $('orig').disabled=pure(st);$('undo').disabled=!past.length;$('mix').disabled=st.sel.length<2;
-  $('view').setAttribute('aria-label',`${S.n}، ${nm(SIZES,st.size)}، ${st.sel.length?names(st.sel):'بدون فواكه'}`);
+  $('view').setAttribute('aria-label',compare.getAttribute('aria-pressed')==='true'?'صورة الباقة الأصلية '+S.n:`${S.n}، ${nm(SIZES,st.size)}، ${st.sel.length?names(st.sel):'بدون فواكه'}`);
   $('mixes').hidden=S.photos.length<2;$('mixes').innerHTML=S.photos.length<2?'':S.photos.map((p,i)=>`<button type="button" class="opt" data-p="${i}" aria-pressed="${p===ph}"><img src="${p.src}" alt="" style="object-fit:${S.fit}">${p.n}</button>`).join('');
   for(const[box,k]of[['shapes','shape'],['sizes','size'],['tops','top']])$(box).querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st[k]));
   $('fruits').querySelectorAll('.opt').forEach(b=>{const i=st.sel.indexOf(b.dataset.id),e=b.querySelector('i');b.setAttribute('aria-pressed',i>=0);e.hidden=i<0;e.textContent='✓'});
@@ -323,6 +387,7 @@ $('act').onclick=()=>{
       card:st.top==='card'?st.card.trim():null,occasion:occasion||null}});
 };
 nav2('store');
+loadArtwork();
 }
 { // السلايدر: أوراق الهوية تتطاير فوق الشرائح
 const SPRIG='M 48.2 54.1 C 48.0 54.6 47.8 55.2 47.5 55.8 C 47.5 56.0 47.4 56.2 47.3 56.4 C 47.2 56.7 47.2 56.9 47.1 57.2 C 46.9 57.9 46.7 58.6 46.4 59.3 C 45.3 63.1 44.1 66.8 42.4 70.3 C 42.0 71.1 41.6 71.9 41.2 72.7 C 41.1 73.0 40.9 73.4 40.7 73.7 C 40.5 74.1 40.4 74.4 40.2 74.7 C 39.6 75.0 39.4 75.4 39.6 76.1 C 39.4 76.6 39.2 77.2 39.0 77.7 C 38.1 78.3 38.0 79.3 37.6 80.2 C 37.3 80.7 37.0 81.3 36.7 81.8 C 35.9 82.4 35.0 83.0 34.2 83.5 C 34.1 83.6 34.1 83.7 34.0 83.8 C 33.7 84.0 33.4 84.2 33.2 84.4 C 31.0 85.5 28.9 85.1 27.1 83.7 C 25.8 82.8 25.8 81.2 25.4 79.9 C 25.4 79.7 25.4 79.5 25.5 79.3 C 26.1 75.8 26.6 72.2 27.4 68.6 C 28.1 65.6 29.1 62.5 30.0 59.5 C 30.2 59.0 30.4 58.6 30.6 58.1 C 31.8 55.0 33.0 52.0 34.1 48.9 C 35.1 46.1 36.0 43.4 37.0 40.2 C 36.5 40.6 36.2 40.7 36.0 41.0 C 34.5 42.9 33.3 45.0 31.7 46.8 C 29.5 49.2 27.0 51.4 24.7 53.6 C 23.1 55.2 21.5 56.8 19.6 58.0 C 17.2 59.5 15.0 61.5 12.2 62.4 C 10.9 62.9 9.5 63.0 8.0 62.6 C 5.1 61.8 3.5 59.5 3.9 56.0 C 4.3 52.5 5.8 49.4 8.0 46.6 C 9.7 44.4 11.6 42.4 13.5 40.3 C 14.8 38.8 16.1 37.3 17.4 35.8 C 20.1 33.0 22.8 30.3 25.3 27.4 C 26.8 25.8 28.0 24.0 29.4 22.4 C 30.6 21.1 31.9 19.9 33.1 18.7 C 35.1 16.7 37.3 14.8 39.0 12.6 C 40.9 10.1 43.1 8.0 45.5 6.0 C 46.0 5.5 46.9 5.3 47.5 5.3 C 48.6 5.4 49.6 5.8 50.6 6.2 C 51.6 6.6 52.5 6.8 53.6 7.0 C 54.7 7.1 55.7 8.0 56.6 8.7 C 59.8 11.2 62.1 14.5 64.4 17.7 C 67.4 21.8 70.5 25.8 73.6 29.8 C 75.1 31.6 76.8 33.2 78.2 35.0 C 80.5 38.0 82.7 41.0 84.8 44.1 C 87.5 48.0 89.9 52.1 91.7 56.6 C 92.1 57.8 92.7 59.1 92.6 60.3 C 92.6 61.9 92.3 63.5 91.2 64.9 C 90.4 65.9 89.3 66.0 88.2 66.3 C 86.6 66.8 84.9 66.5 83.5 65.8 C 82.3 65.2 81.3 64.1 80.4 63.0 C 78.3 60.6 76.0 58.3 74.8 55.3 C 73.0 51.2 70.2 47.7 67.8 44.0 C 66.9 42.6 65.8 41.3 64.7 39.9 C 64.6 39.9 64.4 39.9 64.3 40.0 C 64.2 40.4 64.0 40.9 64.1 41.3 C 64.7 45.3 65.4 49.4 65.9 53.4 C 66.5 57.3 67.0 61.2 67.3 65.2 C 67.5 67.1 67.3 69.0 67.3 70.9 C 67.3 72.0 67.4 73.1 67.3 74.2 C 67.1 77.4 66.3 80.4 65.4 83.5 C 65.2 84.1 64.8 85.0 63.7 84.9 C 63.4 84.9 63.0 85.2 62.7 85.4 C 60.4 87.1 58.0 86.5 55.7 85.4 C 53.3 84.3 52.6 82.0 52.2 79.8 C 50.9 72.5 49.1 65.3 49.4 57.7 C 49.5 56.2 49.3 54.6 49.2 53.1 C 49.5 52.3 49.4 51.6 48.9 50.9 C 48.7 52.0 47.4 52.8 48.2 54.1', LEAF='M66 0C20 48-6 104 1 158c6 46 44 86 104 112 40-46 38-100 22-152C115 78 92 36 66 0Z';
